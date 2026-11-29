@@ -70,6 +70,10 @@
   <string name="toast_import_failed">导入失败</string>
   <string name="toast_exported">已导出到：%1$s</string>
     <string name="toast_export_failed">导出失败，请重试</string>
+      <string name="toast_star_on">已收藏，置顶显示</string>
+    <string name="toast_star_off">已取消收藏</string>
+    <string name="default_note_title">无标题笔记</string>
+    <string name="default_export_name">note</string>
     <string name="untitled_note">（无标题笔记）</string>
     <string name="empty_note">（空笔记，点击进入编辑）</string>
 </resources>

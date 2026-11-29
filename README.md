@@ -96,7 +96,9 @@ AndroidLabs-121052024037
 └── midterm/                         # 期中实验：NotePad（ContentProvider + SQLite）
 ```
 
-每个目录都是可以独立编译、独立运行的完整 Android 工程，内部结构与普通工程一致（`app/` + `gradle/` + `settings.gradle`）。
+每个目录都是可以独立编译、独立运行的完整 Android 工程，内部结构与普通工程一致（`app/` + `gradle/` + `settings.gradle`），并各自带一个 `images/` 目录存放本实验的运行截图，README 中以内嵌图片引用。
+
+各实验的详细说明见对应目录的 `README.md`，期中实验的完整功能与实现说明见 [`midterm/README.md`](./midterm/README.md)。
 
 
 

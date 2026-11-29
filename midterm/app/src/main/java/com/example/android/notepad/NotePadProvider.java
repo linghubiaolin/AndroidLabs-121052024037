@@ -555,7 +555,7 @@ public class NotePadProvider extends ContentProvider implements PipeDataWriter<C
 
         // If the values map doesn't contain a title, sets the value to the default title.
         if (values.containsKey(NotePad.Notes.COLUMN_NAME_TITLE) == false) {
-            values.put(NotePad.Notes.COLUMN_NAME_TITLE, "无标题笔记");
+            values.put(NotePad.Notes.COLUMN_NAME_TITLE, getContext().getString(R.string.default_note_title));
         }
 
         // If the values map doesn't contain note text, sets the value to an empty string.

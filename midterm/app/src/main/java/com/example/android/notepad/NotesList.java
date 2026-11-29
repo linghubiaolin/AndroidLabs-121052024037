@@ -534,7 +534,7 @@ public class NotesList extends ListActivity {
         ContentValues values = new ContentValues();
         values.put(NotePad.Notes.COLUMN_NAME_STARRED, starred ? 0 : 1);
         getContentResolver().update(noteUri, values, null, null);
-        Toast.makeText(this, starred ? "已取消收藏" : "已收藏，置顶显示",
+        Toast.makeText(this, starred ? R.string.toast_star_off : R.string.toast_star_on,
                 Toast.LENGTH_SHORT).show();
     }
 
@@ -543,7 +543,7 @@ public class NotesList extends ListActivity {
         Cursor c = getContentResolver().query(noteUri,
                 new String[]{NotePad.Notes._ID, NotePad.Notes.COLUMN_NAME_TITLE},
                 null, null, null);
-        String title = "note";
+        String title = getString(R.string.default_export_name);
         if (c != null) {
             if (c.moveToFirst()) {
                 mExportNoteId = c.getLong(0);
