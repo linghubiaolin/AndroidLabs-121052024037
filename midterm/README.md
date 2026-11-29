@@ -67,12 +67,11 @@ private static final SimpleDateFormat TIME_FORMAT =
 
 <p align="center">
 <img src="images/03-search.png" width="200">
-<img src="images/16-search-chinese.png" width="200">
 <img src="images/15-search-none.png" width="200">
 <img src="images/01-list-empty.png" width="200">
 </p>
 
-从左到右：输入 `android` 后，标题含 `Android` 的「Android 期中实验」与正文含 `android` 的笔记同时命中；输入中文「笔记」命中标题含该词的「读书笔记」，说明 `LIKE` 查询对中文同样有效；输入 `zzz` 没有匹配时提示「没有找到匹配的笔记，换个关键词试试」；一条笔记都没有时提示「还没有笔记，点右上角「新建」写第一条吧」——空状态文案按是否处于搜索区分，不会出现"没笔记"和搜索结果混在一起的情况。
+从左到右：输入 `android` 后，标题含 `Android` 的「Android 期中实验」与正文含 `android` 的笔记同时命中；输入 `zzz` 没有匹配时提示「没有找到匹配的笔记，换个关键词试试」；一条笔记都没有时提示「还没有笔记，点右上角「新建」写第一条吧」——空状态文案按是否处于搜索区分，不会出现"没笔记"和搜索结果混在一起的情况。
 
 搜索没有在内存里过滤，而是把关键字直接下推给 ContentProvider，用 `LIKE` 同时匹配标题和正文两列，输入框的 `TextWatcher` 每次内容变化就重新查询：
 
@@ -397,7 +396,6 @@ adb shell am start -S -n com.example.android.notepad/.NotesList
 | `images/13-import-picker.png` | 文件选择页，含 `学习计划.txt`、`会议记录.txt` |
 | `images/14-import-done.png` | 导入成功提示与新笔记 |
 | `images/15-search-none.png` | 搜索无匹配时的空状态提示 |
-| `images/16-search-chinese.png` | 搜索中文关键字「笔记」命中「读书笔记」 |
 
 截图均在 Pixel 7 / API 36 模拟器（1080 × 2400，420dpi）上实际运行获得。
 
