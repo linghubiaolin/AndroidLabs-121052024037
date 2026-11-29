@@ -91,6 +91,8 @@ mAdapter.changeCursor(cursor);
 
 ## 四、扩展功能
 
+共六项扩展功能，每项都按「功能说明 → 使用方式 → 实现要点 → 细节与边界」四个角度说明。
+
 ### 4.1 界面美化
 
 <p align="center">
@@ -102,12 +104,21 @@ mAdapter.changeCursor(cursor);
 
 从左到右：空列表状态、编辑页、新建笔记页、修改标题页。
 
-具体改动：
+**功能说明**：原工程的界面是 2012 年的系统默认样式——顶部一条灰色 ActionBar、列表项只有一行标题、编辑页只有一块无提示的输入框。这一项不改功能，而是把三个页面统一成一套现代卡片风格，让应用看起来像一个能日常使用的记事本，而不是课堂示例。
 
-- **列表页**：`notes_list.xml` 自定义标题栏（左「我的笔记」、右「＋ 新建」与「⋮」）+ 搜索框 + `ListView`，`note_item.xml` 改成三行卡片（标题 / 正文摘要 / 时间），卡片用 `GradientDrawable` 现场绘制 12dp 圆角与 1px 描边，不依赖图片资源。
-- **编辑页 / 标题编辑页**：原来在 `NoActionBar` 主题下会塌成一条窄带，本次把两个页面都改成与列表页一致的自定义标题栏（‹ 返回 / 标题 / 保存），正文用 `LinedEditText` 保持横线书写效果，并加了「在这里记录你的想法…」提示；标题编辑页换成圆角输入框，与编辑页风格统一。
-- **配色与文案**：品牌蓝 `#2563EB` 作为主色，按钮、搜索框、保存文字都用这一套；按钮与搜索框各自做成 `bg_btn_primary.xml`、`bg_search.xml` 形状 drawable；所有文案（菜单、提示、Toast、空状态）都放在 `strings.xml`，代码里不留中文字面量。
-- **空状态**：`ListView` 用 `setEmptyView()` 绑定提示文案，没有笔记时给出「还没有笔记，点右上角「新建」写第一条吧」，而不是一片空白。
+**使用方式**：无需操作，进入应用即生效；列表页、编辑页、标题编辑页三处保持一致。
+
+**实现要点**：
+
+- **列表页**：`notes_list.xml` 用自定义标题栏（左「我的笔记」、右「＋ 新建」与「⋮」）+ 圆角搜索框 + `ListView` 三段式结构替换系统 ActionBar；`note_item.xml` 改为三行卡片（标题 / 正文摘要 / 时间），卡片背景用 `GradientDrawable` 现场绘制 12dp 圆角与 1px 描边，不依赖任何图片资源，换主题只需改颜色值。列表 `ListView` 的 id 保持系统的 `@android:id/list`，`ListActivity` 才能接管。
+- **编辑页 / 标题编辑页**：这两个页面原来在 `NoActionBar` 主题下会塌成一条细窄的输入带，本次重写 `note_editor.xml` 与 `title_editor.xml`，套用与列表页一致的自定义标题栏（‹ 返回 / 页面标题 / 保存），正文用 `LinedEditText` 保留横线书写效果，并加「在这里记录你的想法…」提示；标题编辑页改成圆角输入框，与编辑页视觉统一。
+- **配色与文案**：品牌蓝 `#2563EB` 作主色，按钮、搜索框描边、保存文字共用一套色板（`colors.xml`）；按钮与搜索框分别做成形状 drawable `bg_btn_primary.xml`、`bg_search.xml`；全部文案（菜单、提示、Toast、空状态）集中在 `strings.xml`，代码里不留中文字面量，便于统一改口径。
+
+**细节与边界**：
+
+- 空列表不再是一片空白，而是 `setEmptyView()` 绑定的提示文案，并且文案会随场景切换——没笔记时提示去新建，搜索无结果时提示换关键词（见 3.2）。
+- 卡片的三行结构对超长内容做了截断：正文摘要把换行替换成空格并限制为一行，标题过长时由 `TextView` 单行省略，卡片高度始终一致，不会因为某条笔记很长而把整个列表撑乱。
+- 三行文字的字号、颜色分层（标题加粗 17sp、摘要灰色 13sp、时间浅灰 12sp），扫视列表时能先看到标题、再看时间，符合记事本的阅读顺序。
 
 ### 4.2 收藏星标
 
@@ -116,9 +127,13 @@ mAdapter.changeCursor(cursor);
 <img src="images/05-starred.png" width="230">
 </p>
 
-左：长按卡片弹出菜单，选择「收藏 / 取消收藏」；右：收藏后的笔记置顶显示，右上角星标变成金色。
+左：长按卡片弹出菜单，选择「收藏 / 取消收藏」；右：收藏后的笔记置顶显示，星标变成金色。
 
-实现要点：`starred` 是数据库新增的 `INTEGER` 列，`toggleStar()` 只 update 这一列，**不碰 `modified`**，因此收藏动作不会把笔记的修改时间改掉；排序规则里固定以 `starred DESC` 打头，收藏项自然浮到最前：
+**功能说明**：记事本里常用的笔记（会议记录、待办）需要一直出现在最上面。这一项给每条笔记加一个收藏标记：收藏的笔记固定在列表顶部，并在卡片上显示金色星标，取消收藏后回到按时间排序的位置。状态存进数据库，卸载重装前一直保留。
+
+**使用方式**：长按任意一张卡片 → 弹出上下文菜单 → 点「收藏 / 取消收藏」。同一个菜单项按当前状态切换语义，已收藏的笔记再点一次即取消，操作后底部弹出「已收藏，置顶显示」或「已取消收藏」的 Toast。
+
+**实现要点**：`starred` 是数据库新增的 `INTEGER` 列（默认 0）。`toggleStar()` 先查当前值，再只 update 这一列，**不碰 `modified`**——否则收藏一下就把笔记的修改时间改了，时间戳功能会失真：
 
 ```java
 ContentValues values = new ContentValues();
@@ -126,7 +141,13 @@ values.put(NotePad.Notes.COLUMN_NAME_STARRED, starred ? 0 : 1);
 getContentResolver().update(noteUri, values, null, null);
 ```
 
-星标本身是一个 `TextView`，`ViewBinder` 里根据 `starred` 值切换 `star_on` / `star_off` 两种颜色（金色 / 浅灰），未收藏时星标也在，只是弱化显示，位置不会跳动。
+排序规则里固定以 `starred DESC` 打头（见 4.5 的 `buildSortOrder()`），所以置顶不是靠"重新插入"实现的，收藏项自然浮到最前，取消后自动落回原位。
+
+**细节与边界**：
+
+- 星标是一个常驻的 `TextView`，`ViewBinder` 里按 `starred` 值切换 `star_on`（金色）/ `star_off`（浅灰）两种颜色。未收藏时星标也在，只是弱化——这样所有卡片的标题起始位置对齐，收藏与不收藏的列表不会左右跳动。
+- 收藏不改变笔记内容、标题、底色，也不产生新的 `_id`，只是状态位翻转，因此可以反复切换而不会产生脏数据。
+- 更新通过 `ContentResolver.update()` 走 provider，列表页的 `ContentObserver` 会收到通知并自动刷新，不需要手动下拉。
 
 ### 4.3 导出为 txt
 
@@ -137,7 +158,11 @@ getContentResolver().update(noteUri, values, null, null);
 
 左：长按菜单点「导出为 txt」后拉起系统「保存到文件」界面，文件名已按笔记标题预填为 `会议记录.txt`；右：保存完成后回到列表并提示导出位置。
 
-用的是存储访问框架，不申请存储权限，也不拼 `/sdcard` 路径：
+**功能说明**：把单条笔记导出成 `.txt`，方便备份、发给别人或在电脑上继续编辑。导出的是纯文本，「标题 + 空行 + 正文」，用记事本、VS Code、手机自带文件管理器都能直接打开。
+
+**使用方式**：长按某条笔记 →「导出为 txt」→ 系统弹出保存界面，文件名已按笔记标题预填 → 选择目录（默认 Download）→ 点「保存」→ 返回列表并提示「已导出到：xxx.txt」。
+
+**实现要点**：用存储访问框架（SAF）完成，不申请存储权限，也不拼 `/sdcard` 路径，Android 10 以上的分区存储规则下同样可用：
 
 ```java
 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
@@ -147,7 +172,14 @@ intent.putExtra(Intent.EXTRA_TITLE, title + ".txt");
 startActivityForResult(intent, REQUEST_EXPORT);
 ```
 
-用户选好位置后在 `onActivityResult` 里用 `openOutputStream()` 写入，编码固定 UTF-8，内容为「标题 + 空行 + 正文」，可在电脑或其他 App 直接打开。
+用户选好位置后在 `onActivityResult` 里用 `openOutputStream()` 写入，编码固定 UTF-8（避免中文乱码），内容按「标题 + 空行 + 正文」拼接。
+
+**细节与边界**：
+
+- 标题为空时导出文件名退回默认值 `note.txt`，不会出现文件名只有 `.txt` 的情况。
+- 导出前把待导出笔记的 `_id` 暂存在 `mExportNoteId`，等用户在系统界面确认后再按 id 查一次最新内容——这中间如果笔记被编辑过，导出的是最新版本。
+- 写入失败（如存储空间不足、目标被占用）捕获异常并提示「导出失败，请重试」，不会让应用闪退；导出结束后 `mExportNoteId` 复位为 -1。
+- 不覆盖原文件：写的是用户自己在系统保存界面里选定的 Uri，若目标已存在同名文件，覆盖与否由系统保存界面确认，应用侧不做静默替换。
 
 ### 4.4 笔记底色
 
@@ -155,9 +187,13 @@ startActivityForResult(intent, REQUEST_EXPORT);
 <img src="images/11-note-color.png" width="230">
 </p>
 
-长按菜单点「笔记颜色」，在对话框里选白 / 蓝 / 绿 / 黄 / 粉 / 紫六种底色，只对当前这一条笔记生效，退出应用重进仍然保留。
+蓝、绿、黄、粉四种底色的卡片（另有白、紫两色可选）。
 
-底色存在数据库的 `color` 列（0–5 对应六种颜色）。渲染时按编号现建 `GradientDrawable`，而不是给所有卡片共用同一个 drawable —— 共用会出现「改一条，所有卡片一起变色」的问题：
+**功能说明**：给笔记加颜色标签，用来区分类型——工作记录一种色、生活清单一种色、学习笔记一种色，扫一眼列表就能分辨，不必逐条读标题。颜色按条保存，不影响其他笔记。
+
+**使用方式**：长按某条笔记 →「笔记颜色」→ 在对话框里选白 / 蓝 / 绿 / 黄 / 粉 / 紫六色之一 → 对话框关闭，该卡片立即变色。再长按一次可改色。
+
+**实现要点**：颜色存在数据库的 `color` 列，取值 0–5 对应六种颜色（`CARD_COLORS` 数组）。渲染时按编号**现建** `GradientDrawable`，而不是给所有卡片共用一个 drawable：
 
 ```java
 private GradientDrawable buildCardBackground(int colorIndex) {
@@ -170,6 +206,13 @@ private GradientDrawable buildCardBackground(int colorIndex) {
 }
 ```
 
+**细节与边界**：
+
+- **为什么必须现建**：`Drawable` 是被所有 `ListView` 子项共享的对象，若给多个卡片设同一个 drawable 再改颜色，会出现在「改一条，所有卡片一起变色」的典型 bug。每条卡片各自 new 一个实例，颜色互不干扰。
+- 越界保护：`Math.max(0, Math.min(colorIndex, 5))`，即使数据库里出现历史脏值（如 -1 或 7），也只会落到白色/紫色，不会因为数组越界崩溃。
+- 颜色与卡片描边同时保留：`setStroke` 用统一的 `divider` 色，六种底色下卡片边界都清晰，白色卡片不会因为和白底同色而"消失"。
+- 底色与收藏、排序互不影响：底色只改 `color` 列，不动 `starred` 和 `modified`，所以换色后收藏状态、时间戳、排序位置都不变。
+
 ### 4.5 排序方式切换
 
 <p align="center">
@@ -177,9 +220,13 @@ private GradientDrawable buildCardBackground(int colorIndex) {
 <img src="images/12-sort-title.png" width="230">
 </p>
 
-左：右上角「⋮」→「排序方式」，可选按修改时间、按标题、按创建时间；右：选中「按标题」后的列表，标题按拼音顺序排列。
+左：右上角「⋮」→「排序方式」，可选按修改时间、按标题、按创建时间；右：选中「按标题」后的列表，标题按升序排列（`ORDER BY title ASC`，中文按字符编码顺序，英文按字母顺序）。
 
-排序字符串由 `buildSortOrder()` 统一拼装，收藏置顶作为固定前缀，其余字段按当前模式拼接：
+**功能说明**：列表默认按"最后修改时间"倒序，适合记事本；但笔记多了之后，按标题查找或按创建时间回顾更顺手。这一项提供三种排序方式，且选择会被记住，不用每次进来重设。
+
+**使用方式**：点右上角「⋮」→ 选「排序方式」→ 在单选对话框里点一项（当前模式会预先勾选）→ 对话框关闭，列表立刻按新规则重排。
+
+**实现要点**：排序字符串由 `buildSortOrder()` 统一拼装，收藏置顶作为固定前缀，其余字段按当前模式拼接：
 
 ```java
 private String buildSortOrder() {
@@ -196,7 +243,13 @@ private String buildSortOrder() {
 }
 ```
 
-选择结果写入 `SharedPreferences`（`notepad_prefs / sort_mode`），下次启动沿用上次的选择，不用每次重设。
+**细节与边界**：
+
+- `buildSortOrder()` 同时被普通查询和搜索查询复用，因此搜索结果的排序规则与列表完全一致，不会出现"搜索后顺序乱掉"的割裂感。
+- 收藏项始终置顶：无论选哪种排序，`starred DESC` 都是第一关键字，收藏与排序两个功能不会互相顶掉。
+- 选择写入 `SharedPreferences`（`notepad_prefs / sort_mode`），`onCreate` 时读取默认值 0，进程被杀后重进仍保留上次选择。
+- 三种模式的时间方向有区别：修改时间与创建时间用 `DESC`（新的在前），标题用 `ASC`（符合字母/拼音查阅习惯）。
+- 切换排序只改变查询的 `ORDER BY`，不重新插入数据、不改时间戳。
 
 ### 4.6 从本地 txt 导入
 
@@ -207,7 +260,11 @@ private String buildSortOrder() {
 
 左：右上角「⋮」→「导入 txt」，系统文件选择器列出设备中的 txt 文件；右：选中后提示「已导入：学习计划」，列表顶部出现对应新笔记。
 
-导入与导出对称，同样走存储访问框架：`ACTION_OPEN_DOCUMENT` 拿 Uri，通过 `OpenableColumns.DISPLAY_NAME` 取文件名并去掉 `.txt` 作为标题，文件内容整体作为正文，用 `ContentValues` 插入 provider，时间戳与收藏标记由 provider 补默认值。
+**功能说明**：与 4.3 的导出对称，把设备里的 `.txt` 文件读成一条新笔记：文件名作标题，全文作正文。适合把电脑上写好的笔记、别人发的文本，一次性搬进记事本。
+
+**使用方式**：点右上角「⋮」→「导入 txt」→ 系统文件选择器列出设备中的文本文件 → 选中一个 `学习计划.txt` → 返回列表，Toast 提示「已导入：学习计划」，列表顶部出现同名笔记（导入后 `modified` 是当前时间，因此按默认排序落在最前）。
+
+**实现要点**：同样走存储访问框架，`ACTION_OPEN_DOCUMENT` 拿 Uri，通过 `OpenableColumns.DISPLAY_NAME` 取真实文件名并去掉 `.txt` 作为标题，用 `ContentValues` 插入 provider：
 
 ```java
 String title = name.toLowerCase(Locale.ROOT).endsWith(".txt")
@@ -219,7 +276,13 @@ v.put(NotePad.Notes.COLUMN_NAME_NOTE, sb.toString().trim());
 getContentResolver().insert(getIntent().getData(), v);
 ```
 
-读取用 `BufferedReader` + UTF-8，异常时 Toast 提示「导入失败」而不是崩溃。
+**细节与边界**：
+
+- 标题兜底三级：先取 `DISPLAY_NAME`，取不到退回 Uri 的最后一段，再取不到才用「无标题笔记」；后缀判断用 `toLowerCase(Locale.ROOT)`，`.TXT`、`.Txt` 同样能去掉。
+- 时间戳与收藏标记不手动赋值，交给 provider 的 `insert()` 补默认值（`created`/`modified` 为当前时间、`starred=0`、`color=0`），避免外部插入时出现 `NULL` 列导致列表渲染异常。
+- 读取失败（文件被删、权限被撤、编码异常）在 `catch` 里统一提示「导入失败」，界面停在列表页而不是崩溃。
+- 只读取 `text/plain` 类型，系统文件选择器自动过滤掉图片、PDF 等无关文件，用户不会选错类型。
+- 导入后不修改原文件，只做读取，原 txt 仍保留在设备上。
 
 ## 五、技术实现要点
 
