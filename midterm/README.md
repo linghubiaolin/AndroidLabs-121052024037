@@ -188,7 +188,7 @@ startActivityForResult(intent, REQUEST_EXPORT);
 <img src="images/11-note-color.png" width="230">
 </p>
 
-蓝、绿、黄、粉四种底色的卡片（另有白、紫两色可选）。
+蓝、绿、黄、粉、紫五种底色的卡片各一条（白色为默认，六色可选）。
 
 **功能说明**：给笔记加颜色标签，用来区分类型——工作记录一种色、生活清单一种色、学习笔记一种色，扫一眼列表就能分辨，不必逐条读标题。颜色按条保存，不影响其他笔记。
 
@@ -391,7 +391,7 @@ adb shell am start -S -n com.example.android.notepad/.NotesList
 | `images/08-export-done.png` | 导出完成后回到列表 |
 | `images/09-new-note.png` | 新建笔记页正文输入 |
 | `images/10-title-editor.png` | 修改标题页：圆角输入框 |
-| `images/11-note-color.png` | 蓝 / 绿 / 黄 / 粉四种底色的卡片 |
+| `images/11-note-color.png` | 蓝 / 绿 / 黄 / 粉 / 紫五种底色的卡片 |
 | `images/12-sort-dialog.png` | 排序方式对话框，「按标题」选中 |
 | `images/12-sort-title.png` | 按标题排序后的列表 |
 | `images/13-import-picker.png` | 文件选择页，含 `学习计划.txt`、`会议记录.txt` |
