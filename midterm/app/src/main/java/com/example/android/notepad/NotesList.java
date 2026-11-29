@@ -275,6 +275,12 @@ public class NotesList extends ListActivity {
             selectionArgs = new String[]{like, like};
         }
 
+        // 空状态文案区分「一条笔记都没有」和「搜索没有结果」
+        TextView emptyView = findViewById(R.id.empty_view);
+        if (emptyView != null) {
+            emptyView.setText(keyword.isEmpty() ? R.string.hint_empty : R.string.hint_empty_search);
+        }
+
         Cursor cursor = getContentResolver().query(
                 uri, PROJECTION, selection, selectionArgs, buildSortOrder());
         // changeCursor 会自动关闭上一个游标

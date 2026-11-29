@@ -49,6 +49,7 @@
     <string name="title_hint">输入笔记标题</string>
   <string name="edit_hint">在这里记录你的想法…</string>
   <string name="hint_empty">还没有笔记，点右上角「新建」写第一条吧</string>
+  <string name="hint_empty_search">没有找到匹配的笔记，换个关键词试试</string>
     <string name="menu_star">收藏 / 取消收藏</string>
     <string name="menu_export">导出为 txt</string>
     <string name="btn_more">⋮</string>

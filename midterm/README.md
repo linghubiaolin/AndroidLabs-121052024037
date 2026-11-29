@@ -66,11 +66,12 @@ private static final SimpleDateFormat TIME_FORMAT =
 ### 3.2 按标题或内容搜索
 
 <p align="center">
-<img src="images/03-search.png" width="230">
-<img src="images/01-list-empty.png" width="230">
+<img src="images/03-search.png" width="200">
+<img src="images/15-search-none.png" width="200">
+<img src="images/01-list-empty.png" width="200">
 </p>
 
-左：在搜索框输入 `android`，命中一条标题含 `Android`、一条正文含 `android` 的笔记；右：清空搜索或库里没有笔记时显示空状态提示。
+从左到右：输入 `android` 后，标题含 `Android` 的「Android 期中实验」与正文含 `android` 的笔记同时命中；输入 `zzz` 没有匹配时提示「没有找到匹配的笔记，换个关键词试试」；一条笔记都没有时提示「还没有笔记，点右上角「新建」写第一条吧」——空状态文案按是否处于搜索区分，不会出现"没笔记"和搜索结果混在一起的情况。
 
 搜索没有在内存里过滤，而是把关键字直接下推给 ContentProvider，用 `LIKE` 同时匹配标题和正文两列，输入框的 `TextWatcher` 每次内容变化就重新查询：
 
@@ -276,7 +277,7 @@ midterm/
 │   ├── drawable/ bg_card.xml、bg_search.xml、bg_btn_primary.xml
 │   ├── menu/     list_context_menu.xml、list_overflow.xml、list_options_menu.xml
 │   └── values/   strings.xml、colors.xml、themes.xml
-├── images/                   运行截图（见第八节清单）
+├── images/                   运行截图（见第九节清单）
 ├── build.gradle              根构建脚本
 └── README.md                 本文件
 ```
@@ -297,7 +298,22 @@ adb shell am start -S -n com.example.android.notepad/.NotesList
 
 注意事项：工程目录不要含中文字符，否则 AGP 会报 `non-ASCII characters`；`local.properties` 里的 `sdk.dir` 指向本机 SDK，该文件不入库。
 
-## 八、截图清单
+## 八、功能验证步骤
+
+安装后从列表页出发，按下列操作即可复现全部功能，预期结果与本文截图一致：
+
+| 功能 | 操作 | 预期结果 |
+| --- | --- | --- |
+| 时间戳 | 打开应用，观察列表每张卡片底部 | 显示 `yyyy-MM-dd HH:mm` 格式的修改时间；点进某条笔记，用键盘输入「保存」后返回，该条时间更新 |
+| 搜索 | 顶部搜索框输入 `android` | 列表实时过滤为标题或正文含该词的笔记；输入 `zzz` 显示「没有找到匹配的笔记」，清空后恢复全部 |
+| 界面美化 | 观察标题栏、搜索框、卡片、按钮 | 自定义标题栏 + 圆角搜索框 + 描边卡片，主色为 `#2563EB`；空列表时有提示文案 |
+| 收藏星标 | 长按某条笔记 →「收藏 / 取消收藏」 | 星标变金色且该条置顶；再次长按可取消，星标变浅灰并回到原位置 |
+| 导出 txt | 长按某条笔记 →「导出为 txt」→ 在系统保存页确认文件名 → 保存 | 提示「已导出到：xxx.txt」，用文件管理器打开可见「标题 + 空行 + 正文」 |
+| 笔记底色 | 长按某条笔记 →「笔记颜色」→ 选蓝 / 绿 / 黄 / 粉 / 紫 | 仅该条卡片变色，其余不变；杀掉进程重进仍然保留 |
+| 排序 | 右上角「⋮」→「排序方式」→ 选「按标题」 | 列表按标题升序排列（收藏项仍置顶）；重启应用后仍是「按标题」 |
+| 导入 txt | 右上角「⋮」→「导入 txt」→ 选择设备中的 `学习计划.txt` | 提示「已导入：学习计划」，列表顶部新增一条同名笔记，正文为该文件内容 |
+
+## 九、截图清单
 
 | 文件 | 内容 |
 | --- | --- |
@@ -316,9 +332,10 @@ adb shell am start -S -n com.example.android.notepad/.NotesList
 | `images/12-sort-title.png` | 按标题排序后的列表 |
 | `images/13-import-picker.png` | 文件选择页，含 `学习计划.txt`、`会议记录.txt` |
 | `images/14-import-done.png` | 导入成功提示与新笔记 |
+| `images/15-search-none.png` | 搜索无匹配时的空状态提示 |
 
 截图均在 Pixel 7 / API 36 模拟器（1080 × 2400，420dpi）上实际运行获得。
 
-## 九、原工程与参考
+## 十、原工程与参考
 
 项目骨架来自官方早期的数据库操作教程，实现细节可参考 [Android Sample--NotePad解析](https://blog.csdn.net/llfjfz/article/details/67638499)。本次改动集中在界面层（自定义标题栏、卡片列表）与列表页功能（搜索、收藏、底色、排序、导入导出），provider 的 URI 匹配与事务结构保持原样。
