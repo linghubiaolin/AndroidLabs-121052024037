@@ -358,10 +358,13 @@ public class NotesList extends ListActivity {
         startActivityForResult(intent, REQUEST_IMPORT);
     }
 
-    /** 读取选中的 txt 并插入成一条新笔记（文件名作标题） */
-    private void importTxt(Uri source) {
+    /**
+     * 取一个 content Uri 对应的显示文件名（系统文件选择器返回的 Uri 无法直接拼出路径，
+     * getLastPathSegment() 拿到的是文档 ID，例如 "10"，不能拿来当文件名展示）。
+     */
+    private String queryDisplayName(Uri uri) {
         String name = null;
-        Cursor c = getContentResolver().query(source,
+        Cursor c = getContentResolver().query(uri,
                 new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
         if (c != null) {
             if (c.moveToFirst()) {
@@ -369,9 +372,15 @@ public class NotesList extends ListActivity {
             }
             c.close();
         }
-        if (name == null) {
-            name = source.getLastPathSegment();
+        if (name == null || name.trim().isEmpty()) {
+            name = uri.getLastPathSegment();
         }
+        return name;
+    }
+
+    /** 读取选中的 txt 并插入成一条新笔记（文件名作标题） */
+    private void importTxt(Uri source) {
+        String name = queryDisplayName(source);
         if (name == null) {
             name = getString(R.string.untitled_note);
         }
@@ -612,7 +621,7 @@ public class NotesList extends ListActivity {
             os.write(content.getBytes(StandardCharsets.UTF_8));
             os.flush();
             Toast.makeText(this,
-                    getString(R.string.toast_exported, target.getLastPathSegment()),
+                    getString(R.string.toast_exported, queryDisplayName(target)),
                     Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Log.e(TAG, "export failed", e);
